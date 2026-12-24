@@ -10,6 +10,23 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+      - name: Create settings if missing
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            echo 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }' > settings.gradle.kts
+            echo 'dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }' >> settings.gradle.kts
+            echo 'rootProject.name = "GAME-BOOSTER-"' >> settings.gradle.kts
+            echo 'include(":app")' >> settings.gradle.kts
+          fi
+          if [ ! -f build.gradle.kts ]; then
+            echo '' > build.gradle.kts
+          fi
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 8.7
       - name: Grant execute permission
         run: chmod +x gradlew
       - name: Build with Gradle
