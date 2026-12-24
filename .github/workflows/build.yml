@@ -14,21 +14,31 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.7'
-      - name: Create settings if missing
+      - name: Fix project files
         run: |
-          if [ ! -f settings.gradle.kts ]; then
-            echo 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }' > settings.gradle.kts
-            echo 'dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }' >> settings.gradle.kts
-            echo 'rootProject.name = "GAME-BOOSTER-"' >> settings.gradle.kts
-            echo 'include(":app")' >> settings.gradle.kts
-          fi
+          cat > settings.gradle.kts <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "GAME-BOOSTER-"
+          include(":app")
+          EOF
           if [ ! -f build.gradle.kts ]; then
-            echo '' > build.gradle.kts
+            echo "// Top-level build file" > build.gradle.kts
           fi
-      - name: Generate Gradle Wrapper
-        run: gradle wrapper --gradle-version 8.7
-      - name: Grant execute permission
-        run: chmod +x gradlew
+          gradle wrapper --gradle-version 8.7
+          chmod +x gradlew
       - name: Build with Gradle
         run: ./gradlew assembleDebug
       - name: Upload APK
